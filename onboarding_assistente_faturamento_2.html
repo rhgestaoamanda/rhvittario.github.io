@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Onboarding — Assistente de Faturamento e Expedição · Vitta Rio</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --vr-green: #1a6b38; --vr-green-dark: #134f2a; --vr-green-mid: #2a8a4e;
+    --vr-green-light: #eaf5ef; --vr-green-border: #b4ddc4;
+    --vr-orange: #d97b25; --vr-orange-light: #fdf1e3; --vr-orange-border: #f5c07a;
+    --bg: #f7f8f6; --surface: #ffffff; --border: #e2e5df;
+    --text: #1c2118; --text-muted: #5a6358; --text-light: #8a9488;
+    --radius: 12px; --radius-sm: 8px;
+  }
+  body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; min-height: 100vh; }
+  .topbar { background: var(--vr-green-dark); padding: 0 2rem; display: flex; align-items: center; justify-content: space-between; height: 56px; position: sticky; top: 0; z-index: 100; box-shadow: 0 1px 0 rgba(0,0,0,0.2); }
+  .topbar-brand { display: flex; align-items: center; gap: 10px; color: #fff; font-size: 15px; font-weight: 600; }
+  .topbar-brand .dot { width: 8px; height: 8px; border-radius: 50%; background: #6fdb9a; }
+  .topbar-badge { background: rgba(255,255,255,0.12); color: rgba(255,255,255,0.8); font-size: 11px; padding: 3px 10px; border-radius: 20px; letter-spacing: 0.06em; text-transform: uppercase; }
+  .shell { display: flex; min-height: calc(100vh - 56px); }
+  .sidebar { width: 230px; flex-shrink: 0; background: var(--surface); border-right: 1px solid var(--border); padding: 1.5rem 1rem; position: sticky; top: 56px; height: calc(100vh - 56px); overflow-y: auto; }
+  .sidebar-label { font-size: 10px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-light); padding: 0 0.5rem; margin-bottom: 6px; }
+  .nav-item { display: flex; align-items: center; gap: 9px; padding: 8px 10px; border-radius: var(--radius-sm); cursor: pointer; font-size: 13.5px; color: var(--text-muted); transition: all 0.15s; margin-bottom: 2px; border: none; background: none; width: 100%; text-align: left; }
+  .nav-item:hover { background: var(--vr-green-light); color: var(--vr-green); }
+  .nav-item.active { background: var(--vr-green-light); color: var(--vr-green); font-weight: 600; }
+  .nav-item .nav-icon { width: 20px; text-align: center; font-size: 15px; flex-shrink: 0; }
+  .nav-divider { height: 1px; background: var(--border); margin: 12px 0; }
+  .main { flex: 1; padding: 2rem 2.5rem; max-width: 820px; }
+  .section { display: none; }
+  .section.active { display: block; }
+  .cover { background: var(--vr-green); border-radius: var(--radius); padding: 2.5rem 2rem; margin-bottom: 1.5rem; position: relative; overflow: hidden; }
+  .cover::before { content: ''; position: absolute; right: -50px; top: -50px; width: 200px; height: 200px; border-radius: 50%; background: rgba(255,255,255,0.05); }
+  .cover::after { content: ''; position: absolute; right: 60px; bottom: -70px; width: 140px; height: 140px; border-radius: 50%; background: rgba(255,255,255,0.04); }
+  .cover-tag { display: inline-block; background: rgba(255,255,255,0.15); color: rgba(255,255,255,0.9); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; padding: 4px 12px; border-radius: 20px; margin-bottom: 1rem; }
+  .cover h1 { color: #fff; font-size: 28px; font-weight: 700; line-height: 1.2; margin-bottom: 0.5rem; position: relative; }
+  .cover .sub { color: rgba(255,255,255,0.7); font-size: 14px; position: relative; }
+  .cover-meta { display: flex; flex-wrap: wrap; gap: 1.5rem; margin-top: 1.75rem; padding-top: 1.5rem; border-top: 1px solid rgba(255,255,255,0.18); position: relative; }
+  .cover-meta-item { color: rgba(255,255,255,0.85); font-size: 13px; }
+  .cover-meta-item span { display: block; font-size: 11px; color: rgba(255,255,255,0.5); margin-bottom: 2px; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.25rem 1.5rem; margin-bottom: 1rem; }
+  .card-title { font-size: 12px; font-weight: 600; letter-spacing: 0.07em; text-transform: uppercase; color: var(--text-light); margin-bottom: 1rem; }
+  .hl-green { background: var(--vr-green-light); border-left: 3px solid var(--vr-green); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; padding: 1rem 1.25rem; margin-bottom: 1rem; }
+  .hl-green .hl-title { font-size: 13px; font-weight: 600; color: var(--vr-green); margin-bottom: 5px; }
+  .hl-green p { font-size: 14px; color: var(--text); line-height: 1.7; }
+  .hl-orange { background: var(--vr-orange-light); border-left: 3px solid var(--vr-orange); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; padding: 1rem 1.25rem; margin-bottom: 1rem; }
+  .hl-orange .hl-title { font-size: 13px; font-weight: 600; color: var(--vr-orange); margin-bottom: 5px; }
+  .hl-orange p { font-size: 14px; color: var(--text); line-height: 1.7; }
+  .sec-header { display: flex; align-items: center; gap: 12px; margin-bottom: 1.5rem; }
+  .sec-icon { width: 36px; height: 36px; border-radius: var(--radius-sm); background: var(--vr-green-light); display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+  .sec-header h2 { font-size: 20px; font-weight: 700; color: var(--text); }
+  .team-item { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+  .team-item:last-child { border-bottom: none; }
+  .avatar { width: 38px; height: 38px; border-radius: 50%; background: var(--vr-green-light); display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; color: var(--vr-green); flex-shrink: 0; }
+  .team-name { font-size: 13px; font-weight: 600; color: var(--text); }
+  .team-desc { font-size: 12px; color: var(--text-muted); }
+  .resp-item { display: flex; gap: 14px; padding: 1.1rem 0; border-bottom: 1px solid var(--border); }
+  .resp-item:last-child { border-bottom: none; padding-bottom: 0; }
+  .resp-num { width: 28px; height: 28px; border-radius: 50%; background: var(--vr-green); color: #fff; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 2px; }
+  .resp-title { font-size: 14px; font-weight: 600; color: var(--text); margin-bottom: 5px; }
+  .resp-desc { font-size: 13px; color: var(--text-muted); line-height: 1.65; }
+  .comp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px,1fr)); gap: 10px; margin-bottom: 1rem; }
+  .comp-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 1rem; }
+  .comp-name { font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 5px; }
+  .comp-desc { font-size: 12px; color: var(--text-muted); line-height: 1.55; margin-bottom: 8px; }
+  .stars { display: flex; gap: 4px; }
+  .star { width: 9px; height: 9px; border-radius: 50%; background: var(--border); }
+  .star.on { background: var(--vr-orange); }
+  .kpi-item { display: flex; gap: 14px; align-items: flex-start; padding: 1rem 1.25rem; background: #f7f9f7; border: 1px solid var(--border); border-radius: var(--radius-sm); margin-bottom: 8px; }
+  .kpi-badge { min-width: 30px; height: 30px; border-radius: var(--radius-sm); background: var(--vr-orange); color: #fff; font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .kpi-label { font-size: 14px; font-weight: 600; color: var(--text); margin-bottom: 3px; }
+  .kpi-meta { font-size: 13px; color: var(--text-muted); line-height: 1.5; }
+  .check-list { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+  .check-list li { display: flex; align-items: flex-start; gap: 8px; font-size: 13px; color: var(--text-muted); line-height: 1.5; }
+  .check-list li::before { content: '✓'; color: var(--vr-green); font-weight: 700; flex-shrink: 0; margin-top: 1px; }
+  .plan-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; margin-bottom: 1rem; }
+  .plan-phase { border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+  .plan-header { padding: 0.9rem 1rem; color: #fff; }
+  .plan-header small { display: block; font-size: 11px; opacity: 0.8; margin-top: 2px; }
+  .p1 { background: var(--vr-green); }
+  .p2 { background: var(--vr-green-mid); }
+  .p3 { background: var(--vr-orange); }
+  .plan-body { padding: 0.75rem 0; }
+  .plan-task { padding: 7px 1rem; font-size: 12.5px; color: var(--text-muted); border-bottom: 1px solid var(--border); line-height: 1.4; }
+  .plan-task:last-child { border-bottom: none; }
+  .plan-task.orange { color: var(--vr-orange); }
+  .expect-item { display: flex; gap: 14px; padding: 1.1rem 0; border-bottom: 1px solid var(--border); }
+  .expect-item:last-child { border-bottom: none; }
+  .expect-icon { font-size: 20px; flex-shrink: 0; margin-top: 2px; }
+  .expect-title { font-size: 14px; font-weight: 600; color: var(--text); margin-bottom: 5px; }
+  .expect-desc { font-size: 13px; color: var(--text-muted); line-height: 1.65; }
+  .footer { text-align: center; font-size: 11.5px; color: var(--text-light); padding: 1.5rem; border-top: 1px solid var(--border); margin-top: 2rem; }
+  @media (max-width: 860px) {
+    .sidebar { display: none; }
+    .main { max-width: 100%; padding: 1.25rem; }
+    .plan-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-brand"><div class="dot"></div>Vitta Rio · Manual de Integração</div>
+  <div class="topbar-badge">Faturamento · Expedição</div>
+</header>
+
+<div class="shell">
+  <aside class="sidebar">
+    <div class="sidebar-label">Navegação</div>
+    <button class="nav-item active" id="nav-bv" onclick="goTo('bv',this)"><span class="nav-icon">👋</span> Boas-vindas</button>
+    <button class="nav-item" id="nav-resp" onclick="goTo('resp',this)"><span class="nav-icon">📋</span> Responsabilidades</button>
+    <button class="nav-item" id="nav-comp" onclick="goTo('comp',this)"><span class="nav-icon">⭐</span> Competências</button>
+    <div class="nav-divider"></div>
+    <button class="nav-item" id="nav-kpi" onclick="goTo('kpi',this)"><span class="nav-icon">📊</span> KPIs</button>
+    <button class="nav-item" id="nav-plan" onclick="goTo('plan',this)"><span class="nav-icon">📅</span> Plano 30·60·90</button>
+    <button class="nav-item" id="nav-esp" onclick="goTo('esp',this)"><span class="nav-icon">🎯</span> O que esperamos</button>
+  </aside>
+
+  <main class="main">
+
+    <!-- BOAS-VINDAS -->
+    <div class="section active" id="sec-bv">
+      <div class="cover">
+        <div class="cover-tag">Manual de Integração · Faturamento e Expedição</div>
+        <h1>Assistente de Faturamento<br>e Expedição</h1>
+        <p class="sub">Bem-vindo(a) à Vitta Rio. Este é o seu guia de entrada no cargo.</p>
+        <div class="cover-meta">
+          <div class="cover-meta-item"><span>Departamento</span>Faturamento · Expedição</div>
+          <div class="cover-meta-item"><span>Regime</span>CLT · Horário comercial</div>
+          <div class="cover-meta-item"><span>Reporta a</span>Líder de Atendimento</div>
+          <div class="cover-meta-item"><span>Admissão</span>[Inserir data]</div>
+        </div>
+      </div>
+
+      <div class="hl-green">
+        <div class="hl-title">Sobre a Vitta Rio</div>
+        <p>A Vitta Rio é uma distribuidora de hortifruti — in natura e higienizado — que atende hotéis, hospitais, restaurantes e escolas no Rio de Janeiro. Entre o pedido do cliente e a nota fiscal emitida existe uma sequência de conferências, ajustes e comunicações que precisam acontecer no mesmo dia. É você, o Assistente de Faturamento e Expedição, quem garante que essa engrenagem não trave.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Por que este cargo importa</div>
+        <p style="font-size:13.5px;color:var(--text-muted);line-height:1.75;">Hoje, faltas, trocas, pedidos extras e canhotos de entrega dependem inteiramente de uma pessoa acompanhando cada pedido do início ao fim. <strong style="color:var(--text);">Sem esse controle, o cliente recebe errado ou incompleto, a nota fiscal sai com erro e a empresa perde rastreabilidade sobre o que foi entregue.</strong> Com controle rigoroso e consistente, a expedição funciona com previsibilidade — e o Líder de Atendimento pode focar em gerir a equipe de Televendas em vez de apagar incêndios operacionais.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Suas principais interfaces</div>
+        <div class="team-item">
+          <div class="avatar">LA</div>
+          <div><div class="team-name">Líder de Atendimento (Paulo)</div><div class="team-desc">Sua referência direta. Orienta prioridades do dia, decide casos mais complexos de falta/troca e acompanha seus indicadores.</div></div>
+        </div>
+        <div class="team-item">
+          <div class="avatar">TV</div>
+          <div><div class="team-name">Equipe de Televendas (Patrícia, Anaís, Carol, Letícia)</div><div class="team-desc">Origem dos pedidos digitados via WhatsApp e e-mail. Parceira direta na checagem de faltas e trocas reportadas.</div></div>
+        </div>
+        <div class="team-item">
+          <div class="avatar">CS</div>
+          <div><div class="team-name">Conferência e Separação (José Luiz, João, Tiago, Rafael, Wesley, Maurício)</div><div class="team-desc">Confirmam itens em falta, executam trocas e separam pedidos extras conforme as fichas que você emite.</div></div>
+        </div>
+        <div class="team-item">
+          <div class="avatar">EN</div>
+          <div><div class="team-name">Equipe de Entrega / Motoristas</div><div class="team-desc">Devolvem os canhotos assinados e confirmam no local se uma falta ou troca reportada pelo cliente realmente ocorreu.</div></div>
+        </div>
+        <div class="team-item">
+          <div class="avatar">ES</div>
+          <div><div class="team-name">Estoque (Anderson)</div><div class="team-desc">Confirma disponibilidade de itens para reenvio de faltas e liberação de pedidos extras no mesmo dia.</div></div>
+        </div>
+        <div class="team-item">
+          <div class="avatar">RH</div>
+          <div><div class="team-name">RH / DP</div><div class="team-desc">Parceiro para questões de jornada, ponto, avaliações e desenvolvimento profissional.</div></div>
+        </div>
+      </div>
+
+      <div class="hl-orange">
+        <div class="hl-title">O ritmo do faturamento — o que você precisa saber</div>
+        <p>Faltas, trocas e pedidos extras têm uma característica em comum: <strong>precisam ser resolvidos no mesmo dia</strong>, antes do fechamento do faturamento. Um item não digitado no Tecnisa a tempo, ou um canhoto que não retorna, gera retrabalho na semana seguinte — e cliente insatisfeito. A rotina exige o mesmo rigor todos os dias, independente do volume de pedidos.</p>
+      </div>
+    </div>
+
+    <!-- RESPONSABILIDADES -->
+    <div class="section" id="sec-resp">
+      <div class="sec-header"><div class="sec-icon">📋</div><h2>Principais responsabilidades</h2></div>
+      <p style="font-size:14px;color:var(--text-muted);line-height:1.7;margin-bottom:1.5rem;">Estas são as atividades que sustentam o fluxo diário de pedidos, faturamento e expedição — mapeadas diretamente da rotina hoje executada na prática.</p>
+      <div class="card">
+        <div class="resp-item"><div class="resp-num">1</div><div>
+          <div class="resp-title">Tratamento de faltas de mercadoria</div>
+          <div class="resp-desc">Receber as fichas físicas de conferência, verificar com o estoque a disponibilidade do item em falta e digitar a "ficha de falta" no sistema Tecnisa. Informar o cliente se o item será reenviado no mesmo dia, no dia seguinte, ou removido da nota fiscal.</div>
+        </div></div>
+        <div class="resp-item"><div class="resp-num">2</div><div>
+          <div class="resp-title">Tratamento de trocas de mercadoria</div>
+          <div class="resp-desc">Verificar o pedido original digitado pela Televendas e contatar a equipe de entrega para identificar se houve erro de separação ou de entrega. Se a troca for procedente e o item estiver em estoque, emitir a ficha de troca para os separadores.</div>
+        </div></div>
+        <div class="resp-item"><div class="resp-num">3</div><div>
+          <div class="resp-title">Processamento de pedidos extras</div>
+          <div class="resp-desc">Avaliar solicitações de pedido adicional considerando dois critérios: valor mínimo de R$ 180,00 e disponibilidade em estoque. Digitar o pedido, imprimir a ficha para separação e, após confirmação, emitir a nota fiscal.</div>
+        </div></div>
+        <div class="resp-item"><div class="resp-num">4</div><div>
+          <div class="resp-title">Checagem e emissão de notas fiscais</div>
+          <div class="resp-desc">Realizar checagem diária emitindo uma nota fiscal de validação antes de liberar o lote completo. Identificar problemas do sistema (descontos indevidos, falhas de emissão na SEFAZ) e providenciar nota de devolução e redigitação quando necessário.</div>
+        </div></div>
+        <div class="resp-item"><div class="resp-num">5</div><div>
+          <div class="resp-title">Gestão de canhotos de notas fiscais</div>
+          <div class="resp-desc">Receber os canhotos assinados dos motoristas, conferir o retorno com base na planilha de roteirização e contatar motoristas em caso de canhoto faltante ou sem assinatura, providenciando a regularização.</div>
+        </div></div>
+        <div class="resp-item"><div class="resp-num">6</div><div>
+          <div class="resp-title">Atendimento a exceções via WhatsApp</div>
+          <div class="resp-desc">Responder clientes que relatam falta ou divergência via WhatsApp, checando junto à Televendas se o item foi digitado corretamente e confirmando com a equipe de entrega se a falta de fato ocorreu antes de dar uma resposta.</div>
+        </div></div>
+        <div class="resp-item"><div class="resp-num">7</div><div>
+          <div class="resp-title">Suporte à conferência e etiquetagem</div>
+          <div class="resp-desc">Apoiar a identificação de falhas recorrentes na etapa de separação/conferência (como ausência de etiquetas nutricionais e de validade) e contribuir para o reforço dos POPs junto ao coordenador da conferência.</div>
+        </div></div>
+        <div class="resp-item"><div class="resp-num">8</div><div>
+          <div class="resp-title">Organização e passagem de informações</div>
+          <div class="resp-desc">Manter os registros de faltas, trocas, extras e canhotos sempre atualizados e disponíveis, reportando pendências críticas e riscos de acúmulo ao Líder de Atendimento.</div>
+        </div></div>
+      </div>
+    </div>
+
+    <!-- COMPETÊNCIAS -->
+    <div class="section" id="sec-comp">
+      <div class="sec-header"><div class="sec-icon">⭐</div><h2>Competências do cargo</h2></div>
+      <p style="font-size:13px;color:var(--text-muted);margin-bottom:1.25rem;line-height:1.65;">O grau de exigência é indicado em escala de 1 a 5 (● preenchido = esperado no nível máximo).</p>
+
+      <div class="card">
+        <div class="card-title">Competências comportamentais</div>
+        <div class="comp-grid">
+          <div class="comp-card">
+            <div class="comp-name">Atenção a detalhes</div>
+            <div class="comp-desc">Identificar divergências entre pedido, ficha física e sistema antes que virem problema para o cliente.</div>
+            <div class="stars"><div class="star on"></div><div class="star on"></div><div class="star on"></div><div class="star on"></div><div class="star on"></div></div>
+          </div>
+          <div class="comp-card">
+            <div class="comp-name">Comunicação clara com o cliente</div>
+            <div class="comp-desc">Explicar faltas, trocas e prazos de forma objetiva, sem gerar ruído ou expectativa incorreta.</div>
+            <div class="stars"><div class="star on"></div><div class="star on"></div><div class="star on"></div><div class="star on"></div><div class="star"></div></div>
+          </div>
+          <div class="comp-card">
+            <div class="comp-name">Agilidade sob pressão</div>
+            <div class="comp-desc">Resolver exceções de pedido dentro da janela do mesmo dia, mesmo com múltiplas demandas simultâneas.</div>
+            <div class="stars"><div class="star on"></div><div class="star on"></div><div class="star on"></div><div class="star on"></div><div class="star"></div></div>
+          </div>
+          <div class="comp-card">
+            <div class="comp-name">Dinamismo</div>
+            <div class="comp-desc">Combina proatividade, agilidade, senso de urgência e flexibilidade para sinalizar e resolver riscos antes que virem crise — como acúmulo de canhotos ou padrão de falta recorrente.</div>
+            <div class="stars"><div class="star on"></div><div class="star on"></div><div class="star on"></div><div class="star on"></div><div class="star"></div></div>
+          </div>
+          <div class="comp-card">
+            <div class="comp-name">Resiliência emocional</div>
+            <div class="comp-desc">Lidar com reclamações e cobranças de cliente sem perder a postura profissional.</div>
+            <div class="stars"><div class="star on"></div><div class="star on"></div><div class="star on"></div><div class="star"></div><div class="star"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Competências organizacionais</div>
+        <div class="comp-grid">
+          <div class="comp-card">
+            <div class="comp-name">Disciplina de registro</div>
+            <div class="comp-desc">Lançar faltas, trocas e canhotos no momento correto — registro feito depois perde valor de rastreabilidade.</div>
+            <div class="stars"><div class="star on"></div><div class="star on"></div><div class="star on"></div><div class="star on"></div><div class="star on"></div></div>
+          </div>
+          <div class="comp-card">
+            <div class="comp-name">Gestão do tempo</div>
+            <div class="comp-desc">Distribuir a rotina do dia entre digitação, checagem e atendimento sem deixar tarefas acumularem.</div>
+            <div class="stars"><div class="star on"></div><div class="star on"></div><div class="star on"></div><div class="star on"></div><div class="star"></div></div>
+          </div>
+          <div class="comp-card">
+            <div class="comp-name">Autogerenciamento</div>
+            <div class="comp-desc">Organizar a própria fila de pendências com autonomia, sem depender de supervisão constante.</div>
+            <div class="stars"><div class="star on"></div><div class="star on"></div><div class="star on"></div><div class="star"></div><div class="star"></div></div>
+          </div>
+          <div class="comp-card">
+            <div class="comp-name">Trabalho em equipe / interdependência</div>
+            <div class="comp-desc">Articular com Televendas, Conferência, Entrega e Estoque — nenhuma exceção se resolve sozinha.</div>
+            <div class="stars"><div class="star on"></div><div class="star on"></div><div class="star on"></div><div class="star on"></div><div class="star"></div></div>
+          </div>
+          <div class="comp-card">
+            <div class="comp-name">Orientação a processos</div>
+            <div class="comp-desc">Seguir os POPs de faltas e trocas e contribuir com sugestões de melhoria baseadas na rotina.</div>
+            <div class="stars"><div class="star on"></div><div class="star on"></div><div class="star on"></div><div class="star"></div><div class="star"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Requisitos técnicos do cargo</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+          <div>
+            <div style="font-size:12px;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:8px;">Conhecimentos</div>
+            <ul class="check-list">
+              <li>Sistema Tecnisa (digitação e emissão)</li>
+              <li>Rotina de emissão de nota fiscal (NF-e) e SEFAZ</li>
+              <li>Noções de logística de expedição B2B</li>
+              <li>Excel / planilhas de controle</li>
+              <li>Atendimento ao cliente corporativo</li>
+            </ul>
+          </div>
+          <div>
+            <div style="font-size:12px;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:8px;">Habilidades práticas</div>
+            <ul class="check-list">
+              <li>Digitação e conferência de pedidos</li>
+              <li>Gestão de documentos físicos (fichas, canhotos)</li>
+              <li>Atendimento via WhatsApp com clientes</li>
+              <li>Resolução de divergências entre setores</li>
+              <li>Experiência em distribuição/hortifruti (desejável)</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- KPIs -->
+    <div class="section" id="sec-kpi">
+      <div class="sec-header"><div class="sec-icon">📊</div><h2>Indicadores de desempenho (KPIs)</h2></div>
+
+      <div class="hl-green">
+        <div class="hl-title">Como seu desempenho será medido</div>
+        <p>Seu resultado será avaliado em 3 pilares: <strong>agilidade no tratamento de exceções, precisão do faturamento e disciplina na gestão de canhotos</strong>. Foram priorizados 5 KPIs de maior impacto para o momento atual da empresa — diretos, mensuráveis e alinhados com a missão do cargo.</p>
+      </div>
+
+      <div class="kpi-item"><div class="kpi-badge">1</div><div>
+        <div class="kpi-label">Taxa de faltas registradas no mesmo dia</div>
+        <div class="kpi-meta">Meta: ≥ 95% das faltas identificadas na ficha física digitadas no Tecnisa até o fechamento do turno.</div>
+      </div></div>
+      <div class="kpi-item"><div class="kpi-badge">2</div><div>
+        <div class="kpi-label">Tempo médio de tratamento de trocas</div>
+        <div class="kpi-meta">Meta: troca avaliada e ficha emitida em até [definir prazo, ex: 2h] após a solicitação do cliente.</div>
+      </div></div>
+      <div class="kpi-item"><div class="kpi-badge">3</div><div>
+        <div class="kpi-label">Taxa de canhotos regularizados na semana</div>
+        <div class="kpi-meta">Meta: ≥ 90% dos canhotos conferidos e lançados dentro da semana de referência, sem acúmulo para o mês seguinte.</div>
+      </div></div>
+      <div class="kpi-item"><div class="kpi-badge">4</div><div>
+        <div class="kpi-label">Taxa de erro em notas fiscais emitidas</div>
+        <div class="kpi-meta">Meta: 0 notas canceladas por erro de digitação após a checagem diária de validação do lote.</div>
+      </div></div>
+      <div class="kpi-item"><div class="kpi-badge">5</div><div>
+        <div class="kpi-label">SLA de resposta a exceções via WhatsApp</div>
+        <div class="kpi-meta">Meta: primeira resposta ao cliente em até 30 minutos durante o horário comercial.</div>
+      </div></div>
+
+      <div class="card" style="margin-top:1rem;">
+        <div class="card-title">Indicadores complementares</div>
+        <ul class="check-list">
+          <li>Índice de pedidos extras aprovados dentro dos critérios (valor mínimo e estoque)</li>
+          <li>Zero divergências entre ficha física e sistema não identificadas antes do faturamento</li>
+          <li>Avaliação qualitativa do Líder de Atendimento sobre organização da rotina diária</li>
+        </ul>
+      </div>
+
+      <div class="hl-orange">
+        <div class="hl-title">Avaliação de desempenho</div>
+        <p>A apuração mensal de cada indicador será registrada em painel de acompanhamento. A avaliação acontece mensalmente e os resultados são discutidos com o Líder de Atendimento e o RH.</p>
+      </div>
+    </div>
+
+    <!-- PLANO 30/60/90 -->
+    <div class="section" id="sec-plan">
+      <div class="sec-header"><div class="sec-icon">📅</div><h2>Plano de imersão — primeiros 90 dias</h2></div>
+      <p style="font-size:14px;color:var(--text-muted);line-height:1.7;margin-bottom:1.5rem;">Cada fase tem um foco diferente: <strong>conhecer → padronizar → executar com autonomia</strong>.</p>
+
+      <div class="plan-grid">
+        <div class="plan-phase">
+          <div class="plan-header p1"><strong>Fase 1 — Imersão</strong><small>Dias 1 a 30</small></div>
+          <div class="plan-body">
+            <div class="plan-task">Apresentação ao Líder de Atendimento e às equipes de Televendas, Conferência e Entrega</div>
+            <div class="plan-task">Imersão na rotina de faltas, trocas, extras e canhotos, acompanhando o processo atual</div>
+            <div class="plan-task">Leitura dos POPs de faltas e trocas vigentes</div>
+            <div class="plan-task">Acompanhamento das digitações no Tecnisa com apoio direto</div>
+            <div class="plan-task">Mapeamento dos pontos de maior atraso na rotina atual</div>
+            <div class="plan-task">1ª reunião de alinhamento sobre expectativas e indicadores</div>
+          </div>
+        </div>
+        <div class="plan-phase">
+          <div class="plan-header p2"><strong>Fase 2 — Padronização</strong><small>Dias 31 a 60</small></div>
+          <div class="plan-body">
+            <div class="plan-task">Execução autônoma do fluxo completo com supervisão pontual</div>
+            <div class="plan-task">Participação nas reuniões semanais com a equipe de entrega sobre retorno de canhotos</div>
+            <div class="plan-task">Contribuição para revisão das planilhas de controle</div>
+            <div class="plan-task">Redução mensurável do acúmulo de canhotos pendentes</div>
+            <div class="plan-task">Alinhamento com o Líder de Atendimento sobre resultados parciais</div>
+          </div>
+        </div>
+        <div class="plan-phase">
+          <div class="plan-header p3"><strong>Fase 3 — Autonomia</strong><small>Dias 61 a 90</small></div>
+          <div class="plan-body">
+            <div class="plan-task orange">Execução plena e autônoma de todo o fluxo de exceções e faturamento</div>
+            <div class="plan-task orange">KPIs dos primeiros 3 meses apurados e apresentados</div>
+            <div class="plan-task orange">Zero acúmulo de canhotos pendentes</div>
+            <div class="plan-task orange">Proposta de melhoria de processo apresentada formalmente</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hl-orange">
+        <div class="hl-title">Entrega esperada ao fim dos 90 dias</div>
+        <p>Rotina de faturamento e expedição sendo executada com <strong>autonomia, agilidade e rastreabilidade</strong>: faltas e trocas tratadas no mesmo dia, canhotos sem acúmulo, notas fiscais sem erro e comunicação clara com o cliente — sem necessidade de supervisão constante do Líder de Atendimento.</p>
+      </div>
+    </div>
+
+    <!-- O QUE ESPERAMOS -->
+    <div class="section" id="sec-esp">
+      <div class="sec-header"><div class="sec-icon">🎯</div><h2>O que a Vitta Rio espera de você</h2></div>
+
+      <div class="card">
+        <div class="expect-item"><div class="expect-icon">📝</div><div>
+          <div class="expect-title">Registro no momento certo — sem exceções</div>
+          <div class="expect-desc">Um registro lançado "depois" perde valor de rastreabilidade. Esperamos que faltas, trocas e canhotos sejam lançados assim que confirmados, não no fim do dia.</div>
+        </div></div>
+        <div class="expect-item"><div class="expect-icon">💬</div><div>
+          <div class="expect-title">Comunicação direta e honesta com o cliente</div>
+          <div class="expect-desc">Informar uma falta ou atraso com clareza gera confiança. Prometer o que não pode ser cumprido só transfere o problema para o motorista ou para o Líder de Atendimento.</div>
+        </div></div>
+        <div class="expect-item"><div class="expect-icon">📦</div><div>
+          <div class="expect-title">Zero acúmulo de canhotos — disciplina semanal</div>
+          <div class="expect-desc">Canhoto parado é rastreabilidade perdida. Esperamos que o retorno seja conferido toda semana, com contato ativo aos motoristas quando faltar.</div>
+        </div></div>
+        <div class="expect-item"><div class="expect-icon">🤝</div><div>
+          <div class="expect-title">Parceria ativa com Televendas, Estoque e Entrega</div>
+          <div class="expect-desc">Nenhuma exceção se resolve sozinha. Esperamos que você acione as equipes certas antes de dar uma resposta ao cliente, não depois.</div>
+        </div></div>
+        <div class="expect-item"><div class="expect-icon">🔎</div><div>
+          <div class="expect-title">Checagem antes de faturar em lote</div>
+          <div class="expect-desc">A validação de uma nota antes de liberar o restante evita retrabalho e nota cancelada. Esperamos que esse hábito seja mantido mesmo sob pressão de horário.</div>
+        </div></div>
+        <div class="expect-item"><div class="expect-icon">📈</div><div>
+          <div class="expect-title">Melhoria contínua da rotina</div>
+          <div class="expect-desc">A Vitta Rio está estruturando seus processos de expedição e faturamento. Esperamos que você aponte gargalos e proponha melhorias — como a digitalização de canhotos ou relatórios automáticos do Tecnisa.</div>
+        </div></div>
+      </div>
+
+      <div class="hl-green">
+        <div class="hl-title">Uma mensagem direta</div>
+        <p>Você entra em um momento em que a Vitta Rio está estruturando sua expedição e faturamento com mais previsibilidade — e o Líder de Atendimento está migrando seu foco para a gestão da equipe de Televendas. Este cargo é o que garante que essa transição aconteça sem deixar o cliente na mão. Seja bem-vindo(a) à equipe.</p>
+      </div>
+
+      <div class="card" style="text-align:center;padding:2rem;">
+        <div style="font-size:32px;margin-bottom:0.75rem;">🌿</div>
+        <div style="font-size:16px;font-weight:700;color:var(--vr-green);margin-bottom:8px;">Vitta Rio — Distribuidora de Hortifruti</div>
+        <div style="font-size:13px;color:var(--text-muted);">Qualidade, compromisso e resultado em cada entrega.</div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<footer class="footer"><strong>Vitta Rio Distribuidora de Hortifruti</strong> · Documento interno de uso exclusivo do colaborador e do RH · Revisão 00 · [Inserir data]</footer>
+
+<script>
+const sections = ['bv','resp','comp','kpi','plan','esp'];
+function goTo(id, el) {
+  sections.forEach(s => { document.getElementById('sec-' + s).classList.remove('active'); });
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('sec-' + id).classList.add('active');
+  const nav = document.getElementById('nav-' + id);
+  if (nav) nav.classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+</script>
+</body>
+</html>
